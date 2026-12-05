@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chatleaf</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%235847ff' d='M20 3C10 3 4 8.5 4 15.5c0 1.6.4 3 1 4.2C8 13 12 10 16 8.5 12 11 8.5 15 6.6 21c1.3.6 2.8 1 4.4 1C17.5 22 21 15 20 3z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="head">
+    <div class="wordmark">
+      <svg viewBox="0 0 24 24"><defs><linearGradient id="lg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="var(--coral)"/><stop offset="1" stop-color="var(--iris)"/></linearGradient></defs>
+        <path fill="url(#lg)" d="M20 3C10 3 4 8.5 4 15.5c0 1.6.4 3 1 4.2C8 13 12 10 16 8.5 12 11 8.5 15 6.6 21c1.3.6 2.8 1 4.4 1C17.5 22 21 15 20 3z"/></svg>
+      chatleaf
+    </div>
+    <span class="clock" id="clock">0:00</span>
+    <div class="pulse" title="Everyone watching, all platforms">
+      <svg class="spark" id="spark" viewBox="0 0 84 30" preserveAspectRatio="none"></svg>
+      <div><div class="big" id="total">0</div><div class="lbl" id="peak">peak 0</div></div>
+    </div>
+    <div class="hbtns">
+      <button class="hb" id="bDemo" title="Demo — fake chat to try things out"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+      <button class="hb" id="bTheme" title="Day / night"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+      <button class="hb" id="bActivity" title="Support & activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/></svg></button>
+      <button class="hb" id="bRecap" title="Stream recap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h5"/></svg></button>
+      <button class="hb" id="bConn" title="Connections & settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
+    </div>
+  </header>
+
+  <div class="ribbon" id="ribbon"></div>
+
+  <div class="layout">
+    <nav class="rail" id="rail"></nav>
+    <section class="stream">
+      <div class="lens">
+        <label class="find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="q" placeholder="Search chat or a name"></label>
+        <div class="lenses" id="lenses"></div>
+      </div>
+      <button class="paused hidden" id="paused"><i></i><span></span></button>
+      <div class="feed" id="feed"></div>
+      <div class="compose">
+        <div class="tg" id="tg"></div>
+        <input id="say" autocomplete="off">
+        <button class="go" id="go" title="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      </div>
+    </section>
+  </div>
+
+  <div id="drawerRoot"></div>
+  <div class="toasts" id="toasts"></div>
+  <script src="app.js"></script>
+</body>
+</html>

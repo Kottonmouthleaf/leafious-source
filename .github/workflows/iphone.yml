@@ -1,0 +1,105 @@
+# Builds the Leafious iPhone app on GitHub's Macs (Apple only allows iPhone
+# builds on a Mac). Started by BUILD-IPHONE.bat on Windows.
+name: iPhone build
+on: workflow_dispatch
+
+jobs:
+  iphone:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use the newest Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+
+      - run: xcodebuild -version
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Create the iPhone project
+        run: |
+          flutter --version
+          # CocoaPods only (one plugin doesn't support Swift packages yet, and
+          # Swift-package resource bundles demand a signing team on new Xcode).
+          flutter config --no-enable-swift-package-manager
+          flutter create --platforms=ios --org com.fourleaf --project-name leafious .
+          rm -f test/widget_test.dart
+
+      - name: Leafious name, icon and permissions
+        run: |
+          P=ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Leafious" $P
+          /usr/libexec/PlistBuddy -c "Set :CFBundleName Leafious" $P
+          /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" $P || true
+          /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true" $P || true
+          /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity:NSAllowsArbitraryLoadsInWebContent bool true" $P || true
+          /usr/libexec/PlistBuddy -c "Add :NSLocalNetworkUsageDescription string Leafious shows your alerts and chat on your other devices on the same Wi-Fi." $P || true
+          /usr/libexec/PlistBuddy -c "Add :UIFileSharingEnabled bool true" $P || true
+          /usr/libexec/PlistBuddy -c "Add :LSSupportsOpeningDocumentsInPlace bool true" $P || true
+          # Mobile mode: keep talking while the creator is in the TikTok / Twitch app
+          /usr/libexec/PlistBuddy -c "Add :UIBackgroundModes array" $P || true
+          /usr/libexec/PlistBuddy -c "Add :UIBackgroundModes:0 string audio" $P || true
+          /usr/libexec/PlistBuddy -c "Add :UIBackgroundModes:1 string fetch" $P || true
+          /usr/libexec/PlistBuddy -c "Add :UIBackgroundModes:2 string processing" $P || true
+          /usr/libexec/PlistBuddy -c "Add :BGTaskSchedulerPermittedIdentifiers array" $P || true
+          /usr/libexec/PlistBuddy -c "Add :BGTaskSchedulerPermittedIdentifiers:0 string com.pravera.flutter_foreground_task.refresh" $P || true
+          # App icon: the 4Leaf mascot on the dark Leafious background, every size Apple needs.
+          SRC=assets/images/fourleaf_icon.png
+          sips -s format png --padColor 07130C -p 600 600 "$SRC" --out /tmp/icon-src.png >/dev/null
+          for f in ios/Runner/Assets.xcassets/AppIcon.appiconset/*.png; do
+            s=$(sips -g pixelWidth "$f" | tail -1 | awk '{print $2}')
+            sips -z "$s" "$s" /tmp/icon-src.png --out "$f" >/dev/null
+          done
+
+      - name: Get packages
+        run: flutter pub get
+
+      - name: Prepare Xcode project (no signing)
+        run: |
+          flutter build ios --config-only --release --no-codesign
+          # Let every add-on build without an Apple signing team.
+          ruby -e '
+            p = "ios/Podfile"; s = File.read(p)
+            hook = "    target.build_configurations.each do |c|\n      c.build_settings[\"CODE_SIGNING_ALLOWED\"] = \"NO\"\n      c.build_settings[\"CODE_SIGNING_REQUIRED\"] = \"NO\"\n      c.build_settings[\"EXPANDED_CODE_SIGN_IDENTITY\"] = \"\"\n    end\n"
+            s.sub!(/(flutter_additional_ios_build_settings\(target\)\n)/) { $1 + hook } unless s.include?("CODE_SIGNING_ALLOWED")
+            File.write(p, s)'
+          grep -n "CODE_SIGNING" ios/Podfile
+          cd ios && pod install
+
+      - name: Build the iPhone app
+        run: |
+          set -o pipefail
+          xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build/xc \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build \
+            > xcode.log 2>&1 || true
+          APP=build/xc/Build/Products/Release-iphoneos/Runner.app
+          if [ ! -f "$APP/Runner" ] || ! grep -q "BUILD SUCCEEDED" xcode.log; then
+            echo "=== Xcode errors ==="
+            grep -E "error:|fatal error|\*\* BUILD" xcode.log | sort -u | head -60
+            echo "=== last lines of the Xcode log ==="
+            tail -60 xcode.log
+            exit 1
+          fi
+          grep -E "\*\* BUILD" xcode.log
+          du -sh "$APP"
+
+      - name: Package
+        run: |
+          mkdir -p out/Payload
+          cp -R build/xc/Build/Products/Release-iphoneos/Runner.app out/Payload/
+          cd out && zip -qry Leafious-iPhone-unsigned.ipa Payload
+          ls -la Leafious-iPhone-unsigned.ipa
+          [ $(stat -f%z Leafious-iPhone-unsigned.ipa) -gt 5000000 ] || { echo "The iPhone app came out empty"; exit 1; }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Leafious-iPhone
+          path: out/Leafious-iPhone-unsigned.ipa
+          retention-days: 30

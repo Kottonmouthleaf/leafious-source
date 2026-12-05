@@ -1,0 +1,44 @@
+name: leafious
+description: Leafious by 4Leaf Software & Development - live-stream actions, alerts, overlays and moderation. TikTok first, more platforms later.
+publish_to: "none"
+version: 0.11.0+23
+
+environment:
+  sdk: ">=3.8.0 <4.0.0"
+  flutter: ">=3.35.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  web_socket_channel: ^3.0.1
+  http: ^1.2.2
+  shared_preferences: ^2.3.2
+  # In-app TikTok sign-in + built-in connection (Android, iOS, Windows).
+  # Pinned: 6.2.0-beta.3 fixes Android builds on current Flutter and an iOS App Store rejection in 6.1.5.
+  flutter_inappwebview: 6.2.0-beta.3
+  flutter_tts: ^4.2.0
+  audioplayers: ^6.1.0
+  ffi: ^2.1.3
+  # On-device natural voices (Kokoro) for Windows, Android and iOS.
+  sherpa_onnx: ^1.12.35
+  archive: ^4.0.0
+  crypto: ^3.0.6
+  path_provider: ^2.1.4
+  # "Upload your own" buttons for sounds, pictures, GIFs and videos.
+  file_picker: ">=8.1.2 <11.0.0"
+  flutter_foreground_task: ">=8.17.0 <9.0.0"
+  audio_session: ">=0.1.21 <0.3.0"
+  vibration: ">=2.0.0 <4.0.0"
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/images/
+    - assets/sounds/
+    - assets/chatleaf/
+    - assets/mobile/
